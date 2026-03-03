@@ -17,14 +17,15 @@ depends_on = None
 
 
 def upgrade() -> None:
-    engagement_status = sa.Enum(
+    engagement_status = postgresql.ENUM(
         "planned",
         "active",
         "paused",
         "closed",
         name="engagement_status",
+        create_type=False,
     )
-    asset_type = sa.Enum(
+    asset_type = postgresql.ENUM(
         "domain",
         "hostname",
         "ipv4",
@@ -32,64 +33,78 @@ def upgrade() -> None:
         "cidr",
         "url",
         name="asset_type",
+        create_type=False,
     )
-    transport_protocol = sa.Enum("tcp", "udp", name="transport_protocol")
-    auth_role = sa.Enum(
+    transport_protocol = postgresql.ENUM(
+        "tcp",
+        "udp",
+        name="transport_protocol",
+        create_type=False,
+    )
+    auth_role = postgresql.ENUM(
         "anon",
         "user",
         "manager",
         "admin",
         "service",
         name="auth_role",
+        create_type=False,
     )
-    evidence_type = sa.Enum(
+    evidence_type = postgresql.ENUM(
         "blob",
         "tool_run",
         "http_exchange",
         name="evidence_type",
+        create_type=False,
     )
-    checklist_status = sa.Enum(
+    checklist_status = postgresql.ENUM(
         "not_started",
         "in_progress",
         "covered",
         "blocked",
         "not_applicable",
         name="checklist_status",
+        create_type=False,
     )
-    taxonomy_type = sa.Enum(
+    taxonomy_type = postgresql.ENUM(
         "owasp_top10",
         "portswigger",
         name="taxonomy_type",
+        create_type=False,
     )
-    tag_source = sa.Enum(
+    tag_source = postgresql.ENUM(
         "manual",
         "derived",
         "imported",
         name="tag_source",
+        create_type=False,
     )
-    finding_severity = sa.Enum(
+    finding_severity = postgresql.ENUM(
         "info",
         "low",
         "medium",
         "high",
         "critical",
         name="finding_severity",
+        create_type=False,
     )
-    finding_status = sa.Enum(
+    finding_status = postgresql.ENUM(
         "open",
         "triaged",
         "accepted_risk",
         "fixed",
         "invalid",
         name="finding_status",
+        create_type=False,
     )
-    attack_step_status = sa.Enum(
+    attack_step_status = postgresql.ENUM(
         "planned",
         "ready",
         "blocked",
         "done",
         "skipped",
         name="attack_step_status",
+        create_type=False,
     )
 
     bind = op.get_bind()
