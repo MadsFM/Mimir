@@ -3,6 +3,7 @@ from uuid import UUID
 from fastapi import Depends, FastAPI, HTTPException
 from sqlalchemy.orm import Session
 
+from app.api.routes.auth import router as auth_router
 from app.core.config import settings
 from app.db.models.engagements import Engagement
 from app.db.session import get_db
@@ -10,6 +11,7 @@ from app.services.checklist_coverage import WSTGCoverageResult, get_engagement_w
 
 
 app = FastAPI(title=settings.app_name)
+app.include_router(auth_router)
 
 
 @app.get("/health", tags=["health"])
