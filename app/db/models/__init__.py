@@ -14,6 +14,7 @@ from app.db.models.exchanges import AuthContext, HttpExchange
 from app.db.models.findings import Finding
 from app.db.models.taxonomy import EndpointTaxonomyTag, FindingTaxonomyTag, TaxonomyTerm
 from app.db.models.toolruns import ToolRun
+from app.db.models.users import User
 
 __all__ = [
     "AttackPlanStep",
@@ -36,5 +37,6 @@ __all__ = [
     "Service",
     "TaxonomyTerm",
     "ToolRun",
+    "User",
     "WebApp",
 ]
