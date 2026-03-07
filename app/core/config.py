@@ -1,4 +1,4 @@
-from functools import lru_cache
+from functools import cached_property, lru_cache
 from urllib.parse import quote_plus
 
 from pydantic import field_validator
@@ -35,6 +35,13 @@ class Settings(BaseSettings):
             raise ValueError("JWT_ACCESS_TOKEN_TTL_MINUTES must be greater than 0")
         return value
 
+    @field_validator("jwt_signing_key")
+    @classmethod
+    def validate_jwt_signing_key(cls, value: str) -> str:
+        if len(value) < 32:
+            raise ValueError("JWT_SIGNING_KEY must be at least 32 characters")
+        return value
+
     @property
     def sqlalchemy_database_url(self) -> str:
         if self.database_url:
@@ -45,11 +52,8 @@ class Settings(BaseSettings):
             f"@{self.db_host}:{self.db_port}/{self.db_name}"
         )
 
-    @property
+    @cached_property
     def jwt_options(self) -> JwtOptions:
-        if len(self.jwt_signing_key) < 32:
-            raise ValueError("JWT_SIGNING_KEY must be at least 32 characters")
-
         return JwtOptions(
             issuer=self.jwt_issuer,
             audience=self.jwt_audience,

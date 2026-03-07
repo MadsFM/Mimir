@@ -1,19 +1,19 @@
 from __future__ import annotations
 
+from typing import NoReturn
 from uuid import UUID
 
 from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
-from app.core.config import settings
 from app.db.models.users import User
 from app.db.session import get_db
-from app.security.jwt_tokens import JWTTokenService, TokenValidationError
+from app.security.jwt_tokens import TokenValidationError, get_jwt_token_service
 
 
 bearer_scheme = HTTPBearer(auto_error=False)
-jwt_service = JWTTokenService(settings.jwt_options)
+jwt_service = get_jwt_token_service()
 
 PUBLIC_PATHS = {
     "/health",
@@ -71,7 +71,7 @@ def _extract_bearer_token(credentials: HTTPAuthorizationCredentials | None) -> s
     return credentials.credentials
 
 
-def _raise_unauthorized() -> None:
+def _raise_unauthorized() -> NoReturn:
     raise HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="Invalid or expired bearer token",

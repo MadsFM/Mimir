@@ -6,13 +6,13 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, EmailStr, Field, field_validator
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.api.deps.auth import get_current_active_user
-from app.core.config import settings
 from app.db.models.users import User
 from app.db.session import get_db
-from app.security.jwt_tokens import JWTTokenService
+from app.security.jwt_tokens import get_jwt_token_service
 from app.security.passwords import Argon2PasswordHasher, PasswordGenerator, validate_password_policy
 
 
@@ -20,7 +20,7 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 
 password_hasher = Argon2PasswordHasher()
 password_generator = PasswordGenerator()
-jwt_service = JWTTokenService(settings.jwt_options)
+jwt_service = get_jwt_token_service()
 
 
 class RegisterRequest(BaseModel):
@@ -93,7 +93,14 @@ def register(payload: RegisterRequest, db: Session = Depends(get_db)) -> UserRes
         is_active=True,
     )
     db.add(new_user)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError as exc:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="A user with this email already exists",
+        ) from exc
     db.refresh(new_user)
 
     return UserResponse(

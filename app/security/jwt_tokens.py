@@ -1,11 +1,14 @@
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
+from functools import lru_cache
 import secrets
+from typing import Any
 
 import jwt
 from jwt import InvalidTokenError
 
+from app.core.config import settings
 from app.core.jwt_options import JwtOptions
 
 
@@ -20,7 +23,7 @@ class JWTTokenService:
     def create_access_token(
         self,
         subject: str,
-        extra_claims: dict | None = None,
+        extra_claims: dict[str, Any] | None = None,
     ) -> tuple[str, datetime]:
         now = datetime.now(timezone.utc)
         expires_at = now + timedelta(minutes=self._options.access_token_ttl_minutes)
@@ -35,7 +38,11 @@ class JWTTokenService:
             "jti": secrets.token_urlsafe(16),
         }
         if extra_claims:
-            payload.update(extra_claims)
+            reserved_claims = {"sub", "exp", "iss", "aud", "iat", "nbf", "jti"}
+            safe_extra_claims = {
+                key: value for key, value in extra_claims.items() if key not in reserved_claims
+            }
+            payload.update(safe_extra_claims)
 
         token = jwt.encode(
             payload,
@@ -44,7 +51,7 @@ class JWTTokenService:
         )
         return token, expires_at
 
-    def decode_access_token(self, token: str) -> dict:
+    def decode_access_token(self, token: str) -> dict[str, Any]:
         try:
             decoded = jwt.decode(
                 token,
@@ -60,3 +67,8 @@ class JWTTokenService:
             raise TokenValidationError("Invalid or expired token") from exc
 
         return decoded
+
+
+@lru_cache
+def get_jwt_token_service() -> JWTTokenService:
+    return JWTTokenService(settings.jwt_options)
